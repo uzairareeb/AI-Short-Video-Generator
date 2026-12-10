@@ -1,11 +1,25 @@
-# AI Shorts Generator (free MVP)
+# AI Shorts Generator — Advanced MVP 2.0
 
-A browser-based Streamlit app that transcribes a long video, ranks candidate moments using transcript heuristics, and exports vertical MP4 shorts with optional burned-in subtitles.
+A Streamlit application that transcribes an uploaded video, ranks candidate moments using transparent transcript heuristics, and exports vertical MP4 shorts with optional burned-in subtitles.
+
+## Features
+
+- Video upload: MP4, MOV, MKV, WEBM and AVI.
+- YouTube URL validation and privacy-enhanced preview.
+- 30-second, 60-second and custom clip durations (10–180 seconds).
+- Faster-Whisper transcription.
+- Transcript-based highlight ranking with an estimated score.
+- FFmpeg vertical 9:16 conversion and H.264/AAC MP4 export.
+- Per-clip playback/download and ZIP download.
+
+## Important YouTube source limitation
+
+The YouTube URL feature currently validates and previews a video; it does **not** download YouTube media. A URL alone does not provide this app with a media file to edit. To create clips, upload the original video file or a file obtained through an authorized download/source workflow. Respect YouTube's Terms, copyright, and the rights holder's permissions.
 
 ## Run locally
 
 1. Install Python 3.10 or newer.
-2. Install FFmpeg and make sure `ffmpeg` is available on PATH.
+2. Install FFmpeg and ensure both `ffmpeg` and `ffprobe` are on PATH.
    - Windows: install FFmpeg and add its `bin` folder to PATH.
    - macOS: `brew install ffmpeg`
    - Ubuntu/Debian: `sudo apt install ffmpeg`
@@ -13,29 +27,21 @@ A browser-based Streamlit app that transcribes a long video, ranks candidate mom
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux:
 source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-4. Open the local URL shown in the terminal (usually http://localhost:8501).
+## Deployment notes
 
-## Free web deployment
+Streamlit Community Cloud has limited memory, CPU, disk and execution time. Whisper models and long videos may exceed those limits. Use a server you control for larger workloads. Uploaded videos are processed on the server running the app; add authentication, upload limits, cleanup and a privacy notice before public launch.
 
-You can try deploying this repository to Streamlit Community Cloud. Add all project files to a GitHub repository, then create an app at https://share.streamlit.io/.
+## Current limitations
 
-Important: free hosted environments have limited memory, CPU, storage and execution time. Whisper models and long videos may exceed those limits. For reliable processing of large files, use a machine/server you control. Uploaded files are processed by the server running the app.
-
-## Current MVP limitations
-
-- "AI selection" is currently transcript-based scoring, not a trained viral-content model or a generative AI API.
-- It works best when speech is clear. The `tiny` and `base` Whisper models are lighter; `small` is more accurate but slower.
-- Subtitles depend on FFmpeg's subtitles filter and may require FFmpeg to be built with libass.
-- The vertical crop is center-crop. Smart face tracking, speaker detection, animated captions, language selection and user accounts are future improvements.
-- The app is a starter project, not a hosted public service. You must deploy it to make it available to other people.
-
-## Privacy
-
-Videos are written to temporary server storage during processing. For a public deployment, add authentication, upload limits, automatic cleanup and a clear privacy notice before inviting users.
+- Highlight ranking is heuristic, not a trained virality model or an LLM-based semantic ranking system.
+- The displayed score is a relative estimate among selected candidates, not a prediction of views or engagement.
+- Vertical conversion uses center crop; face/speaker tracking is not implemented.
+- URL preview does not fetch the underlying YouTube media.
+- Subtitle appearance is basic SRT burn-in; animated word-level captions are not implemented.
