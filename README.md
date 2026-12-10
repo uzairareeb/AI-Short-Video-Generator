@@ -1,29 +1,29 @@
-# AI Shorts Generator — Advanced MVP 2.0
+# AI Shorts Generator — V3 Premium Creator Studio
 
-A Streamlit application that transcribes an uploaded video, ranks candidate moments using transparent transcript heuristics, and exports vertical MP4 shorts with optional burned-in subtitles.
+A Streamlit application for creating vertical short-form clips from an uploaded video. V3 refreshes the interface with a premium dark theme, uses Faster-Whisper word timestamps for bold white/yellow karaoke-style captions, and exports MP4 video with H.264/AAC.
 
-## Features
-
+## V3 features
+- Premium dark Streamlit creator dashboard.
 - Video upload: MP4, MOV, MKV, WEBM and AVI.
-- YouTube URL validation and privacy-enhanced preview.
+- YouTube URL validation and privacy-enhanced preview (preview only; no stream downloading).
 - 30-second, 60-second and custom clip durations (10–180 seconds).
-- Faster-Whisper transcription.
-- Transcript-based highlight ranking with an estimated score.
-- FFmpeg vertical 9:16 conversion and H.264/AAC MP4 export.
+- Faster-Whisper transcription and transcript-heuristic highlight ranking.
+- Optional 9:16 vertical 1080×1920 output.
+- Hormozi-inspired bold captions with timed yellow word highlighting (when Whisper word timestamps are available).
+- High-quality H.264 export (CRF 19, fast preset), AAC 192 kbps audio and fast-start MP4.
 - Per-clip playback/download and ZIP download.
 
-## Important YouTube source limitation
-
-The YouTube URL feature currently validates and previews a video; it does **not** download YouTube media. A URL alone does not provide this app with a media file to edit. To create clips, upload the original video file or a file obtained through an authorized download/source workflow. Respect YouTube's Terms, copyright, and the rights holder's permissions.
+## Important limitations
+- YouTube URL feature validates and previews a video; it does not retrieve/download the underlying media. Upload the original video or an authorized media file to create clips.
+- Highlight ranking is heuristic, not a trained virality model or LLM-based semantic ranking.
+- The current vertical framing is a centered crop. Automatic face/speaker tracking is not included in this build.
+- Animated word highlighting depends on word timestamps returned by the speech recognition model; if unavailable, the caption falls back to a static segment subtitle.
+- Streamlit Community Cloud has limited CPU, memory, disk and execution time. Large videos or Whisper models may exceed those limits.
 
 ## Run locally
-
 1. Install Python 3.10 or newer.
-2. Install FFmpeg and ensure both `ffmpeg` and `ffprobe` are on PATH.
-   - Windows: install FFmpeg and add its `bin` folder to PATH.
-   - macOS: `brew install ffmpeg`
-   - Ubuntu/Debian: `sudo apt install ffmpeg`
-3. In this project folder:
+2. Install FFmpeg and ensure `ffmpeg` and `ffprobe` are on PATH.
+3. In the project folder:
 
 ```bash
 python -m venv .venv
@@ -34,14 +34,5 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Deployment notes
-
-Streamlit Community Cloud has limited memory, CPU, disk and execution time. Whisper models and long videos may exceed those limits. Use a server you control for larger workloads. Uploaded videos are processed on the server running the app; add authentication, upload limits, cleanup and a privacy notice before public launch.
-
-## Current limitations
-
-- Highlight ranking is heuristic, not a trained virality model or an LLM-based semantic ranking system.
-- The displayed score is a relative estimate among selected candidates, not a prediction of views or engagement.
-- Vertical conversion uses center crop; face/speaker tracking is not implemented.
-- URL preview does not fetch the underlying YouTube media.
-- Subtitle appearance is basic SRT burn-in; animated word-level captions are not implemented.
+## Deployment
+Push the project files to the connected GitHub repository. Streamlit Community Cloud will detect the commit and redeploy. Keep API keys and secrets out of GitHub. Uploaded media is processed on the app server; use appropriate privacy, upload-size and retention controls before making the app public.

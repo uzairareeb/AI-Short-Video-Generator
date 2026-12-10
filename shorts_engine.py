@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 import subprocess
+from modules.caption_engine import make_hormozi_ass
 
 HOOK_WORDS = {
     "secret", "mistake", "important", "surprising", "shocking", "never",
@@ -40,11 +41,29 @@ def transcribe(path, model_size, progress):
         raise RuntimeError("faster-whisper is not installed. Check requirements.txt.") from exc
     progress(10, "Loading speech recognition model...")
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(path), vad_filter=True, word_timestamps=False)
-    return [
-        {"start": float(s.start), "end": float(s.end), "text": (s.text or "").strip()}
-        for s in segments if (s.text or "").strip()
-    ]
+    segments, _ = model.transcribe(
+        str(path), vad_filter=True, word_timestamps=True,
+        condition_on_previous_text=False,
+    )
+    results = []
+    for seg in segments:
+        text = (seg.text or "").strip()
+        if not text:
+            continue
+        words = []
+        for word in (getattr(seg, "words", None) or []):
+            if word.start is None or word.end is None:
+                continue
+            words.append({
+                "start": float(word.start),
+                "end": float(word.end),
+                "word": (word.word or "").strip(),
+            })
+        results.append({
+            "start": float(seg.start), "end": float(seg.end),
+            "text": text, "words": words,
+        })
+    return results
 
 
 def score_text(text):
@@ -144,7 +163,9 @@ def make_title(text, index):
 
 
 def make_shorts(input_path, output_dir, clip_len=60, max_clips=5,
-                model_size="base", vertical=True, subtitles=True, progress=None):
+                model_size="base", vertical=True, subtitles=True, progress=None,
+                output_quality="High (CRF 19)",
+                caption_style="Hormozi — animated words"):
     progress = progress or (lambda p, m: None)
     input_path = Path(input_path).resolve()
     output_dir = Path(output_dir).resolve()
@@ -175,12 +196,17 @@ def make_shorts(input_path, output_dir, clip_len=60, max_clips=5,
         if vertical:
             filters.extend(["scale=1080:1920:force_original_aspect_ratio=increase", "crop=1080:1920"])
         if subtitles:
-            srt_path = make_srt(segments, start, end, output_dir / f"short_{i:02}.srt")
-            filters.append("subtitles=filename=" + escape_filter_path(srt_path))
+            ass_path = make_hormozi_ass(
+                segments, start, end, output_dir / f"short_{i:02}.ass"
+            )
+            filters.append("subtitles=filename=" + escape_filter_path(ass_path))
         if filters:
             cmd += ["-vf", ",".join(filters)]
-        cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                "-c:a", "aac", "-movflags", "+faststart", str(out)]
+        crf = "19" if output_quality.startswith("High") else "22"
+        cmd += ["-c:v", "libx264", "-preset", "fast", "-crf", crf,
+                "-pix_fmt", "yuv420p", "-profile:v", "high",
+                "-level", "4.1", "-c:a", "aac", "-b:a", "192k",
+                "-ar", "48000", "-movflags", "+faststart", str(out)]
         run(cmd)
         if not out.is_file() or out.stat().st_size == 0:
             raise RuntimeError(f"FFmpeg did not create the output video: {out}")
